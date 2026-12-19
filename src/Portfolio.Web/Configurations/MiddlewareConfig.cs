@@ -1,5 +1,8 @@
-﻿using Ardalis.ListStartupServices;
+using Ardalis.ListStartupServices;
+using Portfolio.Core.UserAggregate;
 using Portfolio.Infrastructure.Data;
+using Portfolio.UseCases.Auth.Interfaces;
+using Portfolio.Web.Middleware;
 using Scalar.AspNetCore;
 
 namespace Portfolio.Web.Configurations;
@@ -8,16 +11,21 @@ public static class MiddlewareConfig
 {
   public static async Task<IApplicationBuilder> UseAppMiddlewareAndSeedDatabase(this WebApplication app)
   {
+    app.UseAppRequestLogging();
+    app.UseExceptionHandler();
+
     if (app.Environment.IsDevelopment())
     {
-      app.UseDeveloperExceptionPage();
       app.UseShowAllServicesMiddleware(); // see https://github.com/ardalis/AspNetCoreStartupServices
     }
     else
-    {   
-      app.UseDefaultExceptionHandler(); // from FastEndpoints
+    {
       app.UseHsts();
     }
+
+    app.UseAuthentication();
+    app.UseAuthorization();
+    app.UseMiddleware<AuditLoggingMiddleware>();
 
     app.UseFastEndpoints();
 
@@ -50,6 +58,7 @@ public static class MiddlewareConfig
     {
       await MigrateDatabaseAsync(app);
       await SeedDatabaseAsync(app);
+      await SeedAdminUserAsync(app);
     }
 
     return app;
@@ -103,6 +112,48 @@ public static class MiddlewareConfig
     {
       logger.LogError(ex, "An error occurred seeding the DB. {exceptionMessage}", ex.Message);
       // Don't re-throw for seeding errors - it's not critical
+    }
+  }
+
+  static async Task SeedAdminUserAsync(WebApplication app)
+  {
+    var adminEmail = app.Configuration["SeedAdmin:Email"];
+    var adminPassword = app.Configuration["SeedAdmin:Password"];
+    if (string.IsNullOrWhiteSpace(adminEmail) || string.IsNullOrWhiteSpace(adminPassword))
+    {
+      return;
+    }
+
+    using var scope = app.Services.CreateScope();
+    var services = scope.ServiceProvider;
+    var logger = services.GetRequiredService<ILogger<Program>>();
+
+    try
+    {
+      var context = services.GetRequiredService<AppDbContext>();
+      var passwordHasher = services.GetRequiredService<IPasswordHasher>();
+      var normalizedEmail = User.NormalizeEmail(adminEmail);
+
+      var exists = await context.Users.AnyAsync(u => u.Email == normalizedEmail);
+      if (exists)
+      {
+        return;
+      }
+
+      var fullName = app.Configuration["SeedAdmin:FullName"];
+      if (string.IsNullOrWhiteSpace(fullName))
+      {
+        fullName = "System Admin";
+      }
+
+      var adminUser = new User(fullName, normalizedEmail, passwordHasher.Hash(adminPassword), UserRole.Admin);
+      context.Users.Add(adminUser);
+      await context.SaveChangesAsync();
+      logger.LogInformation("Seeded default admin user {Email}", normalizedEmail);
+    }
+    catch (Exception ex)
+    {
+      logger.LogError(ex, "An error occurred seeding the default admin user. {exceptionMessage}", ex.Message);
     }
   }
 }

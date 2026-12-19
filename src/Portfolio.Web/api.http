@@ -41,3 +41,74 @@ Content-Type: application/json
 @id_to_delete=1
 DELETE {{host}}:{{port}}/Contributors/{{id_to_delete}}
 
+###
+
+// Register a new user
+POST {{host}}:{{port}}/auth/register
+Content-Type: application/json
+
+{
+  "fullName": "Test User",
+  "email": "test@example.com",
+  "password": "Password123!"
+}
+
+###
+
+// Login and capture access/refresh tokens
+POST {{host}}:{{port}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "Password123!"
+}
+
+###
+
+@access_token=REPLACE_WITH_ACCESS_TOKEN
+@refresh_token=REPLACE_WITH_REFRESH_TOKEN
+
+// Get current authenticated user
+GET {{host}}:{{port}}/auth/me
+Authorization: Bearer {{access_token}}
+
+###
+
+// Refresh access token
+POST {{host}}:{{port}}/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refresh_token}}"
+}
+
+###
+
+// Logout (revokes refresh token)
+POST {{host}}:{{port}}/auth/logout
+Authorization: Bearer {{access_token}}
+
+###
+
+// Admin: List all users (requires Admin role)
+GET {{host}}:{{port}}/admin/users?page=1&per_page=10
+Authorization: Bearer {{access_token}}
+
+###
+
+// Admin: Update a user's role (requires Admin role)
+PUT {{host}}:{{port}}/admin/users/2/role
+Authorization: Bearer {{access_token}}
+Content-Type: application/json
+
+{
+  "role": "Admin"
+}
+
+###
+
+// Admin: List audit logs with optional filters (requires Admin role)
+GET {{host}}:{{port}}/admin/audit-logs?page=1&per_page=20&action=AUTH_LOGIN
+Authorization: Bearer {{access_token}}
+

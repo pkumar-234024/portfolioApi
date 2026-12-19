@@ -1,7 +1,11 @@
-﻿using Portfolio.Core.Interfaces;
+using Portfolio.Core.Interfaces;
 using Portfolio.Core.Services;
+using Portfolio.Infrastructure.Audit;
+using Portfolio.Infrastructure.Auth;
 using Portfolio.Infrastructure.Data;
 using Portfolio.Infrastructure.Data.Queries;
+using Portfolio.UseCases.AuditLogs;
+using Portfolio.UseCases.Auth.Interfaces;
 using Portfolio.UseCases.Contributors.List;
 
 namespace Portfolio.Infrastructure;
@@ -48,7 +52,10 @@ public static class InfrastructureServiceExtensions
     services.AddScoped(typeof(IRepository<>), typeof(EfRepository<>))
            .AddScoped(typeof(IReadRepository<>), typeof(EfRepository<>))
            .AddScoped<IListContributorsQueryService, ListContributorsQueryService>()
-           .AddScoped<IDeleteContributorService, DeleteContributorService>();
+           .AddScoped<IDeleteContributorService, DeleteContributorService>()
+           .AddScoped<IAuditLogService, AuditLogService>()
+           .AddSingleton<IPasswordHasher, PasswordHasher>()
+           .AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();
 
     logger.LogInformation("{Project} services registered", "Infrastructure");
 
