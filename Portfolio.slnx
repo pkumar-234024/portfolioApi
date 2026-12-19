@@ -1,0 +1,33 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path=".template.config/template.json" />
+    <File Path="CleanArchitecture.nuspec" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Portfolio.Core/Portfolio.Core.csproj" />
+    <Project Path="src/Portfolio.Infrastructure/Portfolio.Infrastructure.csproj" />
+    <Project Path="src/Portfolio.UseCases/Portfolio.UseCases.csproj" />
+    <Project Path="src/Portfolio.Web/Portfolio.Web.csproj" />
+  </Folder>
+  <Folder Name="/src/_aspire/">
+    <Project Path="src/Portfolio.AspireHost/Portfolio.AspireHost.csproj" />
+    <Project Path="src/Portfolio.ServiceDefaults/Portfolio.ServiceDefaults.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Portfolio.FunctionalTests/Portfolio.FunctionalTests.csproj">
+      <BuildDependency Project="src/Portfolio.Web/Portfolio.Web.csproj" />
+    </Project>
+    <Project Path="tests/Portfolio.IntegrationTests/Portfolio.IntegrationTests.csproj">
+      <BuildDependency Project="src/Portfolio.Infrastructure/Portfolio.Infrastructure.csproj" />
+    </Project>
+    <Project Path="tests/Portfolio.UnitTests/Portfolio.UnitTests.csproj" />
+  </Folder>
+</Solution>

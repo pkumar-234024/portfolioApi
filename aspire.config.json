@@ -1,0 +1,5 @@
+{
+  "appHost": {
+    "path": "src/Portfolio.AspireHost/Portfolio.AspireHost.csproj"
+  }
+}
