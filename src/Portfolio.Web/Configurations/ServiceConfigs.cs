@@ -1,6 +1,7 @@
-﻿using Portfolio.Core.Interfaces;
+using Portfolio.Core.Interfaces;
 using Portfolio.Infrastructure;
 using Portfolio.Infrastructure.Email;
+using Portfolio.Web.Middleware;
 
 namespace Portfolio.Web.Configurations;
 
@@ -8,8 +9,11 @@ public static class ServiceConfigs
 {
   public static IServiceCollection AddServiceConfigs(this IServiceCollection services, Microsoft.Extensions.Logging.ILogger logger, WebApplicationBuilder builder)
   {
-    services.AddInfrastructureServices(builder.Configuration, logger)
-            .AddMediatorSourceGen(logger);
+    services.AddProblemDetails()
+            .AddExceptionHandler<GlobalExceptionHandler>()
+            .AddInfrastructureServices(builder.Configuration, logger)
+            .AddMediatorSourceGen(logger)
+            .AddJwtAuthentication(builder.Configuration, logger);
 
     if (builder.Environment.IsDevelopment())
     {

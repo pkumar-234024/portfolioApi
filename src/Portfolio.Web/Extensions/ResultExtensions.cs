@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Portfolio.Web.Extensions;
 
@@ -94,5 +94,54 @@ public static class ResultExtensions
     Func<TValue, TResponse> mapResponse)
   {
     return TypedResults.Ok(mapResponse(result.Value));
+  }
+
+  /// <summary>
+  /// Maps Result to TypedResults for Auth endpoints returning Created, ValidationProblem, or ProblemHttpResult (409/400)
+  /// </summary>
+  public static Results<Created<TResponse>, ValidationProblem, ProblemHttpResult> ToAuthCreatedResult<TValue, TResponse>(
+    this Result<TValue> result,
+    string location,
+    Func<TValue, TResponse> mapResponse)
+  {
+    return result.Status switch
+    {
+      ResultStatus.Ok => TypedResults.Created(location, mapResponse(result.Value)),
+      ResultStatus.Conflict => TypedResults.Problem(
+        title: "Conflict",
+        detail: string.Join("; ", result.Errors),
+        statusCode: StatusCodes.Status409Conflict),
+      ResultStatus.Invalid => TypedResults.ValidationProblem(
+        result.ValidationErrors
+          .GroupBy(e => e.Identifier ?? string.Empty)
+          .ToDictionary(
+            g => g.Key,
+            g => g.Select(e => e.ErrorMessage).ToArray())),
+      _ => TypedResults.Problem(
+        title: "Registration failed",
+        detail: string.Join("; ", result.Errors),
+        statusCode: StatusCodes.Status400BadRequest)
+    };
+  }
+
+  /// <summary>
+  /// Maps Result to TypedResults for Login/Refresh endpoints returning Ok, Unauthorized, or ProblemHttpResult
+  /// </summary>
+  public static Results<Ok<TResponse>, ProblemHttpResult> ToAuthOkResult<TValue, TResponse>(
+    this Result<TValue> result,
+    Func<TValue, TResponse> mapResponse)
+  {
+    return result.Status switch
+    {
+      ResultStatus.Ok => TypedResults.Ok(mapResponse(result.Value)),
+      ResultStatus.Unauthorized => TypedResults.Problem(
+        title: "Unauthorized",
+        detail: string.Join("; ", result.Errors),
+        statusCode: StatusCodes.Status401Unauthorized),
+      _ => TypedResults.Problem(
+        title: "Authentication failed",
+        detail: string.Join("; ", result.Errors),
+        statusCode: StatusCodes.Status400BadRequest)
+    };
   }
 }
