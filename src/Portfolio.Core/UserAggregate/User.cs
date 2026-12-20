@@ -60,6 +60,12 @@ public class User : EntityBase<User, UserId>, IAggregateRoot
     Role = Guard.Against.Null(newRole);
   }
 
+  public void UpdateDetails(string fullName, string email)
+  {
+    FullName = Guard.Against.NullOrWhiteSpace(fullName).Trim();
+    Email = NormalizeEmail(email);
+  }
+
   public void Deactivate()
   {
     IsActive = false;

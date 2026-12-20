@@ -1,8 +1,10 @@
 using Ardalis.ListStartupServices;
+using Microsoft.Extensions.FileProviders;
 using Portfolio.Core.UserAggregate;
 using Portfolio.Infrastructure.Data;
 using Portfolio.UseCases.Auth.Interfaces;
 using Portfolio.Web.Middleware;
+using Portfolio.Web.Services;
 using Scalar.AspNetCore;
 
 namespace Portfolio.Web.Configurations;
@@ -22,6 +24,19 @@ public static class MiddlewareConfig
     {
       app.UseHsts();
     }
+
+    // Place CORS before StaticFiles and Auth so preflight OPTIONS and cross-origin /images fetches succeed.
+    app.UseCors(CorsConfig.PolicyName);
+
+    app.UseStaticFiles();
+
+    var imagesRoot = LocalBioDataPhotoService.GetImagesRootPath(app.Environment);
+    Directory.CreateDirectory(imagesRoot);
+    app.UseStaticFiles(new StaticFileOptions
+    {
+      FileProvider = new PhysicalFileProvider(imagesRoot),
+      RequestPath = LocalBioDataPhotoService.RequestPathPrefix
+    });
 
     app.UseAuthentication();
     app.UseAuthorization();

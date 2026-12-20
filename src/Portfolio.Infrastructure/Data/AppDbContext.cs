@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Portfolio.Core.AuditLogAggregate;
+using Portfolio.Core.BioDataAggregate;
 using Portfolio.Core.ContributorAggregate;
 using Portfolio.Core.UserAggregate;
 
@@ -17,6 +18,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
   public DbSet<Contributor> Contributors => Set<Contributor>();
   public DbSet<User> Users => Set<User>();
   public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+  public DbSet<BioData> BioDatas => Set<BioData>();
+  public DbSet<EducationItem> EducationItems => Set<EducationItem>();
 
   protected override void OnModelCreating(ModelBuilder modelBuilder)
   {

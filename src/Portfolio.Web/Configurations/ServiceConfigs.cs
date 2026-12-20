@@ -1,7 +1,9 @@
 using Portfolio.Core.Interfaces;
 using Portfolio.Infrastructure;
 using Portfolio.Infrastructure.Email;
+using Portfolio.UseCases.BioData;
 using Portfolio.Web.Middleware;
+using Portfolio.Web.Services;
 
 namespace Portfolio.Web.Configurations;
 
@@ -11,9 +13,11 @@ public static class ServiceConfigs
   {
     services.AddProblemDetails()
             .AddExceptionHandler<GlobalExceptionHandler>()
+            .AddCorsPolicies(builder.Configuration, logger)
             .AddInfrastructureServices(builder.Configuration, logger)
             .AddMediatorSourceGen(logger)
-            .AddJwtAuthentication(builder.Configuration, logger);
+            .AddJwtAuthentication(builder.Configuration, logger)
+            .AddScoped<IBioDataPhotoService, LocalBioDataPhotoService>();
 
     if (builder.Environment.IsDevelopment())
     {

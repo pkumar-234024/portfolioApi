@@ -20,6 +20,8 @@ public sealed class AuditLoggingMiddleware(RequestDelegate next)
     var path = context.Request.Path;
     if (!MutatingMethods.Contains(context.Request.Method) ||
         path.StartsWithSegments("/auth", StringComparison.OrdinalIgnoreCase) ||
+        path.StartsWithSegments("/api/biodata", StringComparison.OrdinalIgnoreCase) ||
+        path.StartsWithSegments("/admin", StringComparison.OrdinalIgnoreCase) ||
         path.StartsWithSegments("/health", StringComparison.OrdinalIgnoreCase) ||
         path.StartsWithSegments("/alive", StringComparison.OrdinalIgnoreCase) ||
         path.StartsWithSegments("/swagger", StringComparison.OrdinalIgnoreCase) ||
@@ -31,14 +33,6 @@ public sealed class AuditLoggingMiddleware(RequestDelegate next)
 
     // 403 responses are already recorded as ACCESS_DENIED by JwtBearerEvents.OnForbidden.
     if (context.Response.StatusCode == StatusCodes.Status403Forbidden)
-    {
-      return;
-    }
-
-    // Avoid duplicating business-level audit logs for role updates handled in UpdateUserRoleHandler.
-    if (path.Value?.StartsWith("/admin/users/", StringComparison.OrdinalIgnoreCase) == true &&
-        path.Value.EndsWith("/role", StringComparison.OrdinalIgnoreCase) &&
-        context.Response.StatusCode is >= 200 and < 300)
     {
       return;
     }

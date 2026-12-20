@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261219130659_AddAuditLogsTable";
+    public override string LastMigrationId => "20261219131912_AddBioDataFeature";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -105,6 +105,108 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AuditLogs");
             });
 
+        modelBuilder.Entity("Portfolio.Core.BioDataAggregate.BioData", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<DateTimeOffset>("CreatedAtUtc")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<string>("Gender")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("nvarchar(10)");
+
+                b.Property<bool>("IsPublic")
+                    .HasColumnType("bit");
+
+                b.Property<string>("PartnerPreferences")
+                    .IsRequired()
+                    .HasMaxLength(1500)
+                    .HasColumnType("nvarchar(1500)");
+
+                b.Property<string>("PhotoUrl")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.Property<string>("SecondaryPhotoUrl")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.Property<string>("ShareSlug")
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<string>("ThemeKey")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("nvarchar(30)");
+
+                b.Property<DateTimeOffset>("UpdatedAtUtc")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<int>("UserId")
+                    .HasColumnType("int");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ShareSlug")
+                    .IsUnique()
+                    .HasFilter("[ShareSlug] IS NOT NULL");
+
+                b.HasIndex("UserId", "Gender")
+                    .IsUnique();
+
+                b.ToTable("BioDatas");
+            });
+
+        modelBuilder.Entity("Portfolio.Core.BioDataAggregate.EducationItem", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<int>("BioDataId")
+                    .HasColumnType("int");
+
+                b.Property<string>("Degree")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)");
+
+                b.Property<string>("Institution")
+                    .IsRequired()
+                    .HasMaxLength(180)
+                    .HasColumnType("nvarchar(180)");
+
+                b.Property<string>("Score")
+                    .IsRequired()
+                    .HasMaxLength(60)
+                    .HasColumnType("nvarchar(60)");
+
+                b.Property<int>("SortOrder")
+                    .HasColumnType("int");
+
+                b.Property<string>("Year")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("BioDataId", "SortOrder");
+
+                b.ToTable("EducationItems");
+            });
+
         modelBuilder.Entity("Portfolio.Core.ContributorAggregate.Contributor", b =>
             {
                 var id = b.Property<int>("Id")
@@ -175,6 +277,189 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Users");
             });
 
+        modelBuilder.Entity("Portfolio.Core.BioDataAggregate.BioData", b =>
+            {
+                b.HasOne("Portfolio.Core.UserAggregate.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.OwnsOne("Portfolio.Core.BioDataAggregate.CareerInfo", "Career", b1 =>
+                    {
+                        b1.Property<int>("BioDataId");
+
+                        b1.Property<string>("CurrentLocation")
+                            .IsRequired();
+
+                        b1.Property<string>("CurrentOrganization")
+                            .IsRequired();
+
+                        b1.Property<string>("Designation")
+                            .IsRequired();
+
+                        b1.HasKey("BioDataId");
+
+                        b1.ToTable("BioDatas");
+
+                        b1
+                            .ToJson("Career")
+                            .HasColumnType("nvarchar(max)");
+
+                        b1.WithOwner()
+                            .HasForeignKey("BioDataId");
+                    });
+
+                b.OwnsOne("Portfolio.Core.BioDataAggregate.ContactInfo", "Contact", b1 =>
+                    {
+                        b1.Property<int>("BioDataId");
+
+                        b1.Property<string>("CurrentResidence")
+                            .IsRequired();
+
+                        b1.Property<string>("Email")
+                            .IsRequired();
+
+                        b1.Property<string>("FamilyPhone")
+                            .IsRequired();
+
+                        b1.Property<string>("PermanentAddress")
+                            .IsRequired();
+
+                        b1.Property<string>("SelfPhone")
+                            .IsRequired();
+
+                        b1.HasKey("BioDataId");
+
+                        b1.ToTable("BioDatas");
+
+                        b1
+                            .ToJson("Contact")
+                            .HasColumnType("nvarchar(max)");
+
+                        b1.WithOwner()
+                            .HasForeignKey("BioDataId");
+                    });
+
+                b.OwnsOne("Portfolio.Core.BioDataAggregate.FamilyInfo", "Family", b1 =>
+                    {
+                        b1.Property<int>("BioDataId");
+
+                        b1.Property<string>("FamilyType")
+                            .IsRequired();
+
+                        b1.Property<string>("FatherName")
+                            .IsRequired();
+
+                        b1.Property<string>("FatherOccupation")
+                            .IsRequired();
+
+                        b1.Property<string>("MotherName")
+                            .IsRequired();
+
+                        b1.Property<string>("MotherOccupation")
+                            .IsRequired();
+
+                        b1.Property<string>("NativePlace")
+                            .IsRequired();
+
+                        b1.PrimitiveCollection<string>("Siblings")
+                            .IsRequired();
+
+                        b1.Property<string>("Values")
+                            .IsRequired();
+
+                        b1.HasKey("BioDataId");
+
+                        b1.ToTable("BioDatas");
+
+                        b1
+                            .ToJson("Family")
+                            .HasColumnType("nvarchar(max)");
+
+                        b1.WithOwner()
+                            .HasForeignKey("BioDataId");
+                    });
+
+                b.OwnsOne("Portfolio.Core.BioDataAggregate.PersonalInfo", "Personal", b1 =>
+                    {
+                        b1.Property<int>("BioDataId");
+
+                        b1.Property<string>("BirthPlace")
+                            .IsRequired();
+
+                        b1.Property<string>("BirthTime")
+                            .IsRequired();
+
+                        b1.Property<string>("Caste")
+                            .IsRequired();
+
+                        b1.Property<string>("Complexion")
+                            .IsRequired();
+
+                        b1.Property<string>("Diet")
+                            .IsRequired();
+
+                        b1.Property<string>("Dob")
+                            .IsRequired();
+
+                        b1.Property<string>("FullName")
+                            .IsRequired();
+
+                        b1.Property<string>("Gotra")
+                            .IsRequired();
+
+                        b1.Property<string>("Habits")
+                            .IsRequired();
+
+                        b1.Property<string>("Height")
+                            .IsRequired();
+
+                        b1.Property<string>("ManglikStatus")
+                            .IsRequired();
+
+                        b1.Property<string>("MotherTongue")
+                            .IsRequired();
+
+                        b1.Property<string>("Religion")
+                            .IsRequired();
+
+                        b1.HasKey("BioDataId");
+
+                        b1.ToTable("BioDatas");
+
+                        b1
+                            .ToJson("Personal")
+                            .HasColumnType("nvarchar(max)");
+
+                        b1.WithOwner()
+                            .HasForeignKey("BioDataId");
+                    });
+
+                b.Navigation("Career")
+                    .IsRequired();
+
+                b.Navigation("Contact")
+                    .IsRequired();
+
+                b.Navigation("Family")
+                    .IsRequired();
+
+                b.Navigation("Personal")
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Portfolio.Core.BioDataAggregate.EducationItem", b =>
+            {
+                b.HasOne("Portfolio.Core.BioDataAggregate.BioData", "BioData")
+                    .WithMany("Education")
+                    .HasForeignKey("BioDataId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("BioData");
+            });
+
         modelBuilder.Entity("Portfolio.Core.ContributorAggregate.Contributor", b =>
             {
                 b.OwnsOne("Portfolio.Core.ContributorAggregate.PhoneNumber", "PhoneNumber", b1 =>
@@ -202,6 +487,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     });
 
                 b.Navigation("PhoneNumber");
+            });
+
+        modelBuilder.Entity("Portfolio.Core.BioDataAggregate.BioData", b =>
+            {
+                b.Navigation("Education");
             });
 #pragma warning restore 612, 618
     }

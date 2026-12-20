@@ -112,3 +112,64 @@ Content-Type: application/json
 GET {{host}}:{{port}}/admin/audit-logs?page=1&per_page=20&action=AUTH_LOGIN
 Authorization: Bearer {{access_token}}
 
+###
+
+// BioData: Get all saved profiles for current user
+GET {{host}}:{{port}}/api/biodata
+Authorization: Bearer {{access_token}}
+
+###
+
+// BioData: Upsert male profile
+PUT {{host}}:{{port}}/api/biodata/male
+Authorization: Bearer {{access_token}}
+Content-Type: application/json
+
+{
+  "gender": "male",
+  "themeKey": "royal-navy",
+  "personal": {
+    "fullName": "Praveen Kumar",
+    "dob": "10th December 1999",
+    "religion": "Hindu"
+  },
+  "career": {
+    "designation": "Software Development Engineer I (SDE I)",
+    "currentOrganization": "Momentum Pvt. Ltd.",
+    "currentLocation": "Noida, Uttar Pradesh"
+  },
+  "education": [
+    {
+      "degree": "B.Tech in Computer Science & Engineering",
+      "institution": "Bundelkhand University",
+      "year": "2017 - 2021",
+      "score": "CGPA: 7.5 / 10.0"
+    }
+  ],
+  "family": {
+    "fatherName": "VP Singh",
+    "siblings": ["1 Elder Brother - Software Engineer"]
+  },
+  "contact": {
+    "email": "praveen991210@gmail.com"
+  },
+  "partnerPreferences": "Looking for an educated, understanding, and family-oriented partner."
+}
+
+###
+
+// BioData: Toggle public share link
+PATCH {{host}}:{{port}}/api/biodata/male/share
+Authorization: Bearer {{access_token}}
+Content-Type: application/json
+
+{
+  "isPublic": true
+}
+
+###
+
+// Public BioData: View shared profile by slug
+@share_slug=REPLACE_WITH_SLUG
+GET {{host}}:{{port}}/api/public/share/{{share_slug}}
+
